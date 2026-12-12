@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "typeRoots": ["/Users/dengdeng/.qoder/canvas/sdk/@types"],
+    "paths": {
+      "qoder/canvas": ["/Users/dengdeng/.qoder/canvas/sdk/index.d.ts"],
+      "react": ["/Users/dengdeng/.qoder/canvas/sdk/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["/Users/dengdeng/.qoder/canvas/sdk/@types/react/jsx-runtime.d.ts"]
+    }
+  },
+  "files": ["/Users/dengdeng/.qoder/canvas/artifacts/5840703b-8762-4810-b83f-e64fdafb5bf8/石器时代宠物图鉴.canvas.tsx"]
+}

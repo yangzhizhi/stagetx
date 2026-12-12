@@ -1,0 +1,15 @@
+addr: 127.0.0.1:8802
+data: /Users/dengdeng/Documents/Qoder/2026-12-06/5840703b/saserver-v0.2.3-darwin-arm64/gamedata
+assets: /Users/dengdeng/Documents/Qoder/2026-12-06/5840703b/saserver-v0.2.3-darwin-arm64/assets
+client: /Users/dengdeng/Documents/Qoder/2026-12-06/5840703b/five-pet-test/demon-check/client
+db: demon-test.db
+gms: [duotesta, duotestb]
+groups:
+  - name: 魔王挑战隔离测试
+    lines: [测试线]
+rules:
+  walkSpeed: 2
+  battleSpeed: 4
+  turnTime: 300
+  shareExp: true
+httpAddr: 127.0.0.1:8803

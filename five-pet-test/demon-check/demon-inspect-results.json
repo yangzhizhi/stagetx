@@ -1,0 +1,1319 @@
+{
+  "endpoint": "ws://127.0.0.1:8802/ws",
+  "account": "duotestb",
+  "character": "双宠乙",
+  "mode": "inspect",
+  "startedAt": "2026-12-09T13:08:42.662Z",
+  "checks": [],
+  "battles": [],
+  "failures": [],
+  "protocol": [
+    {
+      "login": {
+        "floor": {
+          "t": "EnterFloor",
+          "floor": 2000,
+          "name": "玛丽娜丝渔村",
+          "width": 150,
+          "height": 150,
+          "x": 71,
+          "y": 36,
+          "dir": 1,
+          "step": 130,
+          "mapVer": "a21825aa9320fbc5",
+          "palette": 0
+        },
+        "npc": {
+          "id": 1003063,
+          "kind": "npc",
+          "name": "魔王挑战使者",
+          "sprite": 16204,
+          "x": 70,
+          "y": 36,
+          "dir": 4,
+          "action": -1,
+          "level": 0,
+          "leader": false,
+          "battle": 0,
+          "help": false,
+          "family": "",
+          "trade": false,
+          "vendor": "",
+          "mind": 0
+        },
+        "status": {
+          "t": "Status",
+          "name": "双宠乙",
+          "face": 30007,
+          "level": 100,
+          "nextExp": 1345723,
+          "hp": 3030,
+          "maxHp": 3030,
+          "mp": 100,
+          "maxMp": 100,
+          "atk": 549,
+          "def": 504,
+          "agi": 180,
+          "charm": 56,
+          "vital": 500,
+          "str": 450,
+          "tgh": 400,
+          "dex": 180,
+          "attrs": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "detail": [
+            "攻击 549（本身 549　装备 +0）",
+            "防御 504（本身 504　装备 +0）",
+            "敏捷 180（本身 180　装备 +0）",
+            "耐久力 3030（本身 3030　装备 +0）",
+            "气力上限 100　会心 +0　回避 +0",
+            "魅力 56　运气 2　转生 0",
+            "属性 地100 水0 火0 风0",
+            "声望 0　DP 0",
+            "本级经验 0 / 1345723（还差 1345723）",
+            "骑乘等级 140",
+            "魔法 地0 水0 火0 风0",
+            "抗魔 地0 水0 火0 风0"
+          ],
+          "exp": 0,
+          "dp": 0,
+          "hometown": 0,
+          "trans": 0,
+          "points": 0
+        },
+        "pets": {
+          "t": "Pets",
+          "battle": 4,
+          "ride": -1,
+          "pets": [
+            {
+              "name": "帖拉所伊朵",
+              "sprite": 100374,
+              "level": 40,
+              "exp": 1,
+              "nextExp": 26576,
+              "hp": 349,
+              "maxHp": 349,
+              "atk": 75,
+              "def": 68,
+              "agi": 47,
+              "loyalty": 100,
+              "attrs": [
+                0,
+                0,
+                50,
+                50
+              ],
+              "maxSkill": 6,
+              "skills": [
+                {
+                  "id": 1,
+                  "name": "攻击",
+                  "memo": "通常攻击",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_NormalAttack",
+                  "slot": 0,
+                  "option": ""
+                },
+                {
+                  "slot": 1,
+                  "id": 2,
+                  "name": "防御",
+                  "memo": "通常防御",
+                  "field": 1,
+                  "target": 5,
+                  "func": "PETSKILL_NormalGuard",
+                  "option": ""
+                },
+                {
+                  "slot": 2,
+                  "id": 30,
+                  "name": "突击",
+                  "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_ChargeAttack",
+                  "option": "2 攻%+90"
+                }
+              ],
+              "state": "standby",
+              "canRename": true,
+              "ext": {
+                "getLevel": 40,
+                "enemyId": 353,
+                "alloc": [
+                  23,
+                  33,
+                  27,
+                  22
+                ],
+                "std": [
+                  23,
+                  35,
+                  25,
+                  21
+                ],
+                "grow": [
+                  201,
+                  175,
+                  116,
+                  910
+                ],
+                "init": [
+                  11,
+                  10,
+                  7,
+                  53
+                ],
+                "resist": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "critical": 5,
+                "counter": 5,
+                "rare": 2,
+                "vai": 100,
+                "magic": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rank": 0,
+                "real": []
+              },
+              "rideInfo": "need:先用这种宠物的骑乘书学会",
+              "slot": 0,
+              "freeName": "",
+              "trans": 0,
+              "rideable": false,
+              "items": [],
+              "guard": false
+            },
+            {
+              "slot": 1,
+              "name": "帖拉所伊朵",
+              "sprite": 100374,
+              "level": 40,
+              "exp": 1,
+              "nextExp": 26576,
+              "hp": 347,
+              "maxHp": 347,
+              "atk": 87,
+              "def": 62,
+              "agi": 47,
+              "loyalty": 100,
+              "attrs": [
+                0,
+                0,
+                50,
+                50
+              ],
+              "maxSkill": 6,
+              "skills": [
+                {
+                  "id": 1,
+                  "name": "攻击",
+                  "memo": "通常攻击",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_NormalAttack",
+                  "slot": 0,
+                  "option": ""
+                },
+                {
+                  "slot": 1,
+                  "id": 2,
+                  "name": "防御",
+                  "memo": "通常防御",
+                  "field": 1,
+                  "target": 5,
+                  "func": "PETSKILL_NormalGuard",
+                  "option": ""
+                },
+                {
+                  "slot": 2,
+                  "id": 30,
+                  "name": "突击",
+                  "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_ChargeAttack",
+                  "option": "2 攻%+90"
+                }
+              ],
+              "state": "standby",
+              "canRename": true,
+              "ext": {
+                "getLevel": 40,
+                "enemyId": 353,
+                "alloc": [
+                  23,
+                  37,
+                  24,
+                  23
+                ],
+                "std": [
+                  23,
+                  35,
+                  25,
+                  21
+                ],
+                "grow": [
+                  218,
+                  163,
+                  121,
+                  919
+                ],
+                "init": [
+                  13,
+                  9,
+                  7,
+                  52
+                ],
+                "resist": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "critical": 5,
+                "counter": 5,
+                "rare": 2,
+                "vai": 100,
+                "magic": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rank": 0,
+                "real": []
+              },
+              "rideInfo": "need:先用这种宠物的骑乘书学会",
+              "freeName": "",
+              "trans": 0,
+              "rideable": false,
+              "items": [],
+              "guard": false
+            },
+            {
+              "slot": 2,
+              "name": "帖拉所伊朵",
+              "sprite": 100374,
+              "level": 40,
+              "exp": 1,
+              "nextExp": 26576,
+              "hp": 371,
+              "maxHp": 371,
+              "atk": 85,
+              "def": 60,
+              "agi": 38,
+              "loyalty": 100,
+              "attrs": [
+                0,
+                0,
+                50,
+                50
+              ],
+              "maxSkill": 6,
+              "skills": [
+                {
+                  "id": 1,
+                  "name": "攻击",
+                  "memo": "通常攻击",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_NormalAttack",
+                  "slot": 0,
+                  "option": ""
+                },
+                {
+                  "slot": 1,
+                  "id": 2,
+                  "name": "防御",
+                  "memo": "通常防御",
+                  "field": 1,
+                  "target": 5,
+                  "func": "PETSKILL_NormalGuard",
+                  "option": ""
+                },
+                {
+                  "slot": 2,
+                  "id": 30,
+                  "name": "突击",
+                  "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_ChargeAttack",
+                  "option": "2 攻%+90"
+                }
+              ],
+              "state": "standby",
+              "canRename": true,
+              "ext": {
+                "getLevel": 40,
+                "enemyId": 353,
+                "alloc": [
+                  24,
+                  37,
+                  24,
+                  20
+                ],
+                "std": [
+                  23,
+                  35,
+                  25,
+                  21
+                ],
+                "grow": [
+                  218,
+                  163,
+                  107,
+                  924
+                ],
+                "init": [
+                  13,
+                  9,
+                  5,
+                  56
+                ],
+                "resist": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "critical": 5,
+                "counter": 5,
+                "rare": 2,
+                "vai": 100,
+                "magic": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rank": 0,
+                "real": []
+              },
+              "rideInfo": "need:先用这种宠物的骑乘书学会",
+              "freeName": "",
+              "trans": 0,
+              "rideable": false,
+              "items": [],
+              "guard": false
+            },
+            {
+              "slot": 3,
+              "name": "帖拉所伊朵",
+              "sprite": 100374,
+              "level": 40,
+              "nextExp": 26576,
+              "hp": 342,
+              "maxHp": 342,
+              "atk": 79,
+              "def": 63,
+              "agi": 47,
+              "loyalty": 100,
+              "attrs": [
+                0,
+                0,
+                50,
+                50
+              ],
+              "maxSkill": 6,
+              "skills": [
+                {
+                  "id": 1,
+                  "name": "攻击",
+                  "memo": "通常攻击",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_NormalAttack",
+                  "slot": 0,
+                  "option": ""
+                },
+                {
+                  "slot": 1,
+                  "id": 2,
+                  "name": "防御",
+                  "memo": "通常防御",
+                  "field": 1,
+                  "target": 5,
+                  "func": "PETSKILL_NormalGuard",
+                  "option": ""
+                },
+                {
+                  "slot": 2,
+                  "id": 30,
+                  "name": "突击",
+                  "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_ChargeAttack",
+                  "option": "2 攻%+90"
+                }
+              ],
+              "state": "standby",
+              "canRename": true,
+              "ext": {
+                "getLevel": 40,
+                "enemyId": 353,
+                "alloc": [
+                  22,
+                  33,
+                  26,
+                  23
+                ],
+                "std": [
+                  23,
+                  35,
+                  25,
+                  21
+                ],
+                "grow": [
+                  200,
+                  170,
+                  121,
+                  891
+                ],
+                "init": [
+                  12,
+                  9,
+                  7,
+                  52
+                ],
+                "resist": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "critical": 5,
+                "counter": 5,
+                "rare": 2,
+                "vai": 100,
+                "rank": 0,
+                "real": [],
+                "magic": []
+              },
+              "rideInfo": "need:先用这种宠物的骑乘书学会",
+              "freeName": "",
+              "exp": 0,
+              "trans": 0,
+              "rideable": false,
+              "items": [],
+              "guard": false
+            },
+            {
+              "slot": 4,
+              "name": "帖拉所伊朵",
+              "sprite": 100374,
+              "level": 40,
+              "exp": 1,
+              "nextExp": 26576,
+              "hp": 369,
+              "maxHp": 369,
+              "atk": 84,
+              "def": 67,
+              "agi": 46,
+              "loyalty": 100,
+              "attrs": [
+                0,
+                0,
+                50,
+                50
+              ],
+              "maxSkill": 6,
+              "skills": [
+                {
+                  "id": 1,
+                  "name": "攻击",
+                  "memo": "通常攻击",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_NormalAttack",
+                  "slot": 0,
+                  "option": ""
+                },
+                {
+                  "slot": 1,
+                  "id": 2,
+                  "name": "防御",
+                  "memo": "通常防御",
+                  "field": 1,
+                  "target": 5,
+                  "func": "PETSKILL_NormalGuard",
+                  "option": ""
+                },
+                {
+                  "slot": 2,
+                  "id": 30,
+                  "name": "突击",
+                  "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+                  "field": 1,
+                  "target": 6,
+                  "func": "PETSKILL_ChargeAttack",
+                  "option": "2 攻%+90"
+                }
+              ],
+              "state": "battle",
+              "canRename": true,
+              "ext": {
+                "getLevel": 40,
+                "enemyId": 353,
+                "alloc": [
+                  25,
+                  37,
+                  26,
+                  22
+                ],
+                "std": [
+                  23,
+                  35,
+                  25,
+                  21
+                ],
+                "grow": [
+                  220,
+                  173,
+                  116,
+                  962
+                ],
+                "init": [
+                  12,
+                  10,
+                  7,
+                  56
+                ],
+                "resist": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "critical": 5,
+                "counter": 5,
+                "rare": 2,
+                "vai": 100,
+                "magic": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rank": 0,
+                "real": []
+              },
+              "rideInfo": "need:先用这种宠物的骑乘书学会",
+              "freeName": "",
+              "trans": 0,
+              "rideable": false,
+              "items": [],
+              "guard": false
+            }
+          ]
+        },
+        "inventory": {
+          "t": "Inventory",
+          "gold": 0,
+          "items": []
+        }
+      }
+    },
+    {
+      "at": "2026-12-09T13:08:42.703Z",
+      "t": "NpcWindow",
+      "id": 1003063,
+      "kind": "select",
+      "buttons": 2,
+      "seq": 1,
+      "text": "5\n魔王挑战 · 北京时间0点重置\n80级起 · 单人/双人，队长发起\n今日获奖 0/10 · 待领 0 盒\n每胜1盒 · 两档均有30%稀有\n半血狂暴，失败不扣次数/经验\n普通挑战（建议80级）\n困难挑战（建议100级）\n领取待领盒子"
+    }
+  ],
+  "initial": {
+    "quota": {
+      "wins": 0,
+      "pending": 0,
+      "text": "5\n魔王挑战 · 北京时间0点重置\n80级起 · 单人/双人，队长发起\n今日获奖 0/10 · 待领 0 盒\n每胜1盒 · 两档均有30%稀有\n半血狂暴，失败不扣次数/经验\n普通挑战（建议80级）\n困难挑战（建议100级）\n领取待领盒子"
+    },
+    "status": {
+      "t": "Status",
+      "name": "双宠乙",
+      "face": 30007,
+      "level": 100,
+      "nextExp": 1345723,
+      "hp": 3030,
+      "maxHp": 3030,
+      "mp": 100,
+      "maxMp": 100,
+      "atk": 549,
+      "def": 504,
+      "agi": 180,
+      "charm": 56,
+      "vital": 500,
+      "str": 450,
+      "tgh": 400,
+      "dex": 180,
+      "attrs": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "detail": [
+        "攻击 549（本身 549　装备 +0）",
+        "防御 504（本身 504　装备 +0）",
+        "敏捷 180（本身 180　装备 +0）",
+        "耐久力 3030（本身 3030　装备 +0）",
+        "气力上限 100　会心 +0　回避 +0",
+        "魅力 56　运气 2　转生 0",
+        "属性 地100 水0 火0 风0",
+        "声望 0　DP 0",
+        "本级经验 0 / 1345723（还差 1345723）",
+        "骑乘等级 140",
+        "魔法 地0 水0 火0 风0",
+        "抗魔 地0 水0 火0 风0"
+      ],
+      "exp": 0,
+      "dp": 0,
+      "hometown": 0,
+      "trans": 0,
+      "points": 0
+    },
+    "pets": {
+      "t": "Pets",
+      "battle": 4,
+      "ride": -1,
+      "pets": [
+        {
+          "name": "帖拉所伊朵",
+          "sprite": 100374,
+          "level": 40,
+          "exp": 1,
+          "nextExp": 26576,
+          "hp": 349,
+          "maxHp": 349,
+          "atk": 75,
+          "def": 68,
+          "agi": 47,
+          "loyalty": 100,
+          "attrs": [
+            0,
+            0,
+            50,
+            50
+          ],
+          "maxSkill": 6,
+          "skills": [
+            {
+              "id": 1,
+              "name": "攻击",
+              "memo": "通常攻击",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_NormalAttack",
+              "slot": 0,
+              "option": ""
+            },
+            {
+              "slot": 1,
+              "id": 2,
+              "name": "防御",
+              "memo": "通常防御",
+              "field": 1,
+              "target": 5,
+              "func": "PETSKILL_NormalGuard",
+              "option": ""
+            },
+            {
+              "slot": 2,
+              "id": 30,
+              "name": "突击",
+              "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_ChargeAttack",
+              "option": "2 攻%+90"
+            }
+          ],
+          "state": "standby",
+          "canRename": true,
+          "ext": {
+            "getLevel": 40,
+            "enemyId": 353,
+            "alloc": [
+              23,
+              33,
+              27,
+              22
+            ],
+            "std": [
+              23,
+              35,
+              25,
+              21
+            ],
+            "grow": [
+              201,
+              175,
+              116,
+              910
+            ],
+            "init": [
+              11,
+              10,
+              7,
+              53
+            ],
+            "resist": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "critical": 5,
+            "counter": 5,
+            "rare": 2,
+            "vai": 100,
+            "magic": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rank": 0,
+            "real": []
+          },
+          "rideInfo": "need:先用这种宠物的骑乘书学会",
+          "slot": 0,
+          "freeName": "",
+          "trans": 0,
+          "rideable": false,
+          "items": [],
+          "guard": false
+        },
+        {
+          "slot": 1,
+          "name": "帖拉所伊朵",
+          "sprite": 100374,
+          "level": 40,
+          "exp": 1,
+          "nextExp": 26576,
+          "hp": 347,
+          "maxHp": 347,
+          "atk": 87,
+          "def": 62,
+          "agi": 47,
+          "loyalty": 100,
+          "attrs": [
+            0,
+            0,
+            50,
+            50
+          ],
+          "maxSkill": 6,
+          "skills": [
+            {
+              "id": 1,
+              "name": "攻击",
+              "memo": "通常攻击",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_NormalAttack",
+              "slot": 0,
+              "option": ""
+            },
+            {
+              "slot": 1,
+              "id": 2,
+              "name": "防御",
+              "memo": "通常防御",
+              "field": 1,
+              "target": 5,
+              "func": "PETSKILL_NormalGuard",
+              "option": ""
+            },
+            {
+              "slot": 2,
+              "id": 30,
+              "name": "突击",
+              "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_ChargeAttack",
+              "option": "2 攻%+90"
+            }
+          ],
+          "state": "standby",
+          "canRename": true,
+          "ext": {
+            "getLevel": 40,
+            "enemyId": 353,
+            "alloc": [
+              23,
+              37,
+              24,
+              23
+            ],
+            "std": [
+              23,
+              35,
+              25,
+              21
+            ],
+            "grow": [
+              218,
+              163,
+              121,
+              919
+            ],
+            "init": [
+              13,
+              9,
+              7,
+              52
+            ],
+            "resist": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "critical": 5,
+            "counter": 5,
+            "rare": 2,
+            "vai": 100,
+            "magic": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rank": 0,
+            "real": []
+          },
+          "rideInfo": "need:先用这种宠物的骑乘书学会",
+          "freeName": "",
+          "trans": 0,
+          "rideable": false,
+          "items": [],
+          "guard": false
+        },
+        {
+          "slot": 2,
+          "name": "帖拉所伊朵",
+          "sprite": 100374,
+          "level": 40,
+          "exp": 1,
+          "nextExp": 26576,
+          "hp": 371,
+          "maxHp": 371,
+          "atk": 85,
+          "def": 60,
+          "agi": 38,
+          "loyalty": 100,
+          "attrs": [
+            0,
+            0,
+            50,
+            50
+          ],
+          "maxSkill": 6,
+          "skills": [
+            {
+              "id": 1,
+              "name": "攻击",
+              "memo": "通常攻击",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_NormalAttack",
+              "slot": 0,
+              "option": ""
+            },
+            {
+              "slot": 1,
+              "id": 2,
+              "name": "防御",
+              "memo": "通常防御",
+              "field": 1,
+              "target": 5,
+              "func": "PETSKILL_NormalGuard",
+              "option": ""
+            },
+            {
+              "slot": 2,
+              "id": 30,
+              "name": "突击",
+              "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_ChargeAttack",
+              "option": "2 攻%+90"
+            }
+          ],
+          "state": "standby",
+          "canRename": true,
+          "ext": {
+            "getLevel": 40,
+            "enemyId": 353,
+            "alloc": [
+              24,
+              37,
+              24,
+              20
+            ],
+            "std": [
+              23,
+              35,
+              25,
+              21
+            ],
+            "grow": [
+              218,
+              163,
+              107,
+              924
+            ],
+            "init": [
+              13,
+              9,
+              5,
+              56
+            ],
+            "resist": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "critical": 5,
+            "counter": 5,
+            "rare": 2,
+            "vai": 100,
+            "magic": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rank": 0,
+            "real": []
+          },
+          "rideInfo": "need:先用这种宠物的骑乘书学会",
+          "freeName": "",
+          "trans": 0,
+          "rideable": false,
+          "items": [],
+          "guard": false
+        },
+        {
+          "slot": 3,
+          "name": "帖拉所伊朵",
+          "sprite": 100374,
+          "level": 40,
+          "nextExp": 26576,
+          "hp": 342,
+          "maxHp": 342,
+          "atk": 79,
+          "def": 63,
+          "agi": 47,
+          "loyalty": 100,
+          "attrs": [
+            0,
+            0,
+            50,
+            50
+          ],
+          "maxSkill": 6,
+          "skills": [
+            {
+              "id": 1,
+              "name": "攻击",
+              "memo": "通常攻击",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_NormalAttack",
+              "slot": 0,
+              "option": ""
+            },
+            {
+              "slot": 1,
+              "id": 2,
+              "name": "防御",
+              "memo": "通常防御",
+              "field": 1,
+              "target": 5,
+              "func": "PETSKILL_NormalGuard",
+              "option": ""
+            },
+            {
+              "slot": 2,
+              "id": 30,
+              "name": "突击",
+              "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_ChargeAttack",
+              "option": "2 攻%+90"
+            }
+          ],
+          "state": "standby",
+          "canRename": true,
+          "ext": {
+            "getLevel": 40,
+            "enemyId": 353,
+            "alloc": [
+              22,
+              33,
+              26,
+              23
+            ],
+            "std": [
+              23,
+              35,
+              25,
+              21
+            ],
+            "grow": [
+              200,
+              170,
+              121,
+              891
+            ],
+            "init": [
+              12,
+              9,
+              7,
+              52
+            ],
+            "resist": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "critical": 5,
+            "counter": 5,
+            "rare": 2,
+            "vai": 100,
+            "rank": 0,
+            "real": [],
+            "magic": []
+          },
+          "rideInfo": "need:先用这种宠物的骑乘书学会",
+          "freeName": "",
+          "exp": 0,
+          "trans": 0,
+          "rideable": false,
+          "items": [],
+          "guard": false
+        },
+        {
+          "slot": 4,
+          "name": "帖拉所伊朵",
+          "sprite": 100374,
+          "level": 40,
+          "exp": 1,
+          "nextExp": 26576,
+          "hp": 369,
+          "maxHp": 369,
+          "atk": 84,
+          "def": 67,
+          "agi": 46,
+          "loyalty": 100,
+          "attrs": [
+            0,
+            0,
+            50,
+            50
+          ],
+          "maxSkill": 6,
+          "skills": [
+            {
+              "id": 1,
+              "name": "攻击",
+              "memo": "通常攻击",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_NormalAttack",
+              "slot": 0,
+              "option": ""
+            },
+            {
+              "slot": 1,
+              "id": 2,
+              "name": "防御",
+              "memo": "通常防御",
+              "field": 1,
+              "target": 5,
+              "func": "PETSKILL_NormalGuard",
+              "option": ""
+            },
+            {
+              "slot": 2,
+              "id": 30,
+              "name": "突击",
+              "memo": "1回合储存力量　　　 下次攻击时　　　 就会有两倍的攻击力",
+              "field": 1,
+              "target": 6,
+              "func": "PETSKILL_ChargeAttack",
+              "option": "2 攻%+90"
+            }
+          ],
+          "state": "battle",
+          "canRename": true,
+          "ext": {
+            "getLevel": 40,
+            "enemyId": 353,
+            "alloc": [
+              25,
+              37,
+              26,
+              22
+            ],
+            "std": [
+              23,
+              35,
+              25,
+              21
+            ],
+            "grow": [
+              220,
+              173,
+              116,
+              962
+            ],
+            "init": [
+              12,
+              10,
+              7,
+              56
+            ],
+            "resist": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "critical": 5,
+            "counter": 5,
+            "rare": 2,
+            "vai": 100,
+            "magic": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rank": 0,
+            "real": []
+          },
+          "rideInfo": "need:先用这种宠物的骑乘书学会",
+          "freeName": "",
+          "trans": 0,
+          "rideable": false,
+          "items": [],
+          "guard": false
+        }
+      ]
+    },
+    "inventory": {
+      "t": "Inventory",
+      "gold": 0,
+      "items": []
+    },
+    "npc": {
+      "id": 1003063,
+      "kind": "npc",
+      "name": "魔王挑战使者",
+      "sprite": 16204,
+      "x": 70,
+      "y": 36,
+      "dir": 4,
+      "action": -1,
+      "level": 0,
+      "leader": false,
+      "battle": 0,
+      "help": false,
+      "family": "",
+      "trade": false,
+      "vendor": "",
+      "mind": 0
+    },
+    "floor": {
+      "t": "EnterFloor",
+      "floor": 2000,
+      "name": "玛丽娜丝渔村",
+      "width": 150,
+      "height": 150,
+      "x": 71,
+      "y": 36,
+      "dir": 1,
+      "step": 130,
+      "mapVer": "a21825aa9320fbc5",
+      "palette": 0
+    }
+  },
+  "finishedAt": "2026-12-09T13:08:42.704Z"
+}

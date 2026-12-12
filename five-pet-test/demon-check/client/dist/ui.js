@@ -1,0 +1,353 @@
+// 立即模式界面，对应原客户端的 StockDispBuffer / StockFontBuffer / MakeHitBox / HitDispNo：
+// 每帧重新登记要画的图和文字；鼠标命中按"上一帧最上层的那个"判定（原版也是用上一帧的 HitDispNo）。
+// 坐标为 800×600 逻辑像素。原版 640×480 坐标的界面用 OFFSET_640 平移到画面中央。
+
+                                          
+                                          
+
+export const OFFSET_640                   = [80, 60];
+
+// 原版文字调色（loadrealbin.h FontPal）
+export const FONT = {
+  WHITE: "#ffffff", AQUA: "#00ffff", PURPLE: "#ff00ff", BLUE: "#4848fa", YELLOW: "#ffea39",
+  GREEN: "#a0f43a", RED: "#b53817", GRAY: "#a0a0a4", BLUE2: "#a6caf0", GREEN2: "#c0dcc0",
+};
+// 原版系统色（directdraw.h SYSTEM_PAL_*，属性条等用）
+export const SYS = { GREEN: "#00ff00", GREEN2: "#008000", AQUA: "#00ffff", AQUA2: "#008080", RED: "#ff0000", RED2: "#800000", YELLOW: "#ffff00", YELLOW2: "#808000", BLACK: "#000000" };
+
+export const FONT_SIZE = 14; // FONT_SIZE1
+
+// 原版悬停框的颜色（mouse.cpp BoxColorTbl，每帧换一格、60 帧一轮）：
+// 调色板 250（亮绿）45 帧，再 15 / 2 / 15（directdraw.cpp 系统色 #28e128 / #008000）各 5 帧，看起来是一闪一闪的绿框
+const BOX_COLOR_TBL                     = [["#00ff00", 45], ["#28e128", 5], ["#008000", 5], ["#28e128", 5]];
+export function boxColor(now = performance.now())         {
+  let f = Math.floor(now / (1000 / 60)) % 60;
+  for (const [c, n] of BOX_COLOR_TBL) { if (f < n) return c; f -= n; }
+  return BOX_COLOR_TBL[0][0];
+}
+
+                                                                                                                    
+                                                                             
+                                                                                                      
+/** 直接画在 2D 覆盖层上的小画布（自动地图这种逐像素画的东西），在方框与文字之前 */
+                                                                         
+
+export class Mouse {
+  x = -1; y = -1; down = false; clicked = false; rightClicked = false;
+  downAt = 0; // 左键按下的时刻（原版 mouseLeftPushTime 用）
+  attach(canvas                   ) {
+    const pos = (e            ) => {
+      const r = canvas.getBoundingClientRect(); // 画布的像素数跟着显示大小变（fitView），滑鼠要换算成 800×600 的逻辑座标
+      this.x = (e.clientX - r.left) * (800 / r.width);
+      this.y = (e.clientY - r.top) * (600 / r.height);
+    };
+    canvas.addEventListener("mousemove", pos);
+    canvas.addEventListener("mousedown", (e) => {
+      pos(e);
+      if (e.button === 0) { this.down = true; this.clicked = true; this.downAt = performance.now(); }
+      if (e.button === 2) this.rightClicked = true;
+    });
+    addEventListener("mouseup", () => { this.down = false; });
+    canvas.addEventListener("mouseleave", () => { this.x = this.y = -1; });
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+}
+
+export class Ui {
+  quads         = [];
+  texts         = [];
+  boxes        = [];
+  pics        = [];
+          hits        = [];
+          hot = "";     // 上一帧鼠标下最上层的元素
+          clickHot = ""; // 本帧要触发点击的元素
+  bottomLine = "";      // 原版 ShowBottomLineString：画面左下角的说明文字
+  // 这一帧点到了看得见的按钮（图、可点的字、会亮框的热区；窗口底图那种不亮框的不算）：主程序在帧末放点击声（SE 217）
+  clickSound = false;
+          interactive = new Set        ();
+  bottomLineY = 580;    // 游戏画面里任务栏常驻在最下方，说明文字要往上挪
+  debug = new URLSearchParams(location.search).has("hits"); // ?hits：画出所有热区，调布局用
+           assets        ;
+           mouse       ;
+
+  constructor(assets        , mouse       ) {
+    this.assets = assets;
+    this.mouse = mouse;
+  }
+
+  begin() {
+    // 点击按按下那一刻的鼠标位置、对照上一帧的热区判定（鼠标移过去立刻按下，也不能漏掉）
+    if (this.mouse.clicked) this.hot = this.hitAt(this.mouse.x, this.mouse.y);
+    this.clickHot = this.mouse.clicked ? this.hot : "";
+    this.quads = []; this.texts = []; this.boxes = []; this.hits = []; this.pics = [];
+    this.bottomLine = "";
+    this.clickSound = false;
+    this.interactive.clear();
+  }
+
+          hitAt(x        , y        )         {
+    for (let i = this.hits.length - 1; i >= 0; i--) {
+      const h = this.hits[i];
+      if (x >= h.x1 && x < h.x2 && y >= h.y1 && y < h.y2) return h.id;
+    }
+    return "";
+  }
+
+  /** 帧末：算出鼠标下最上层的元素，供下一帧判定悬停与点击 */
+  end() {
+    this.hot = this.hitAt(this.mouse.x, this.mouse.y);
+    if (this.bottomLine) this.text(8, this.bottomLineY, this.bottomLine, FONT.WHITE);
+    this.bottomLineY = 580;
+    if (this.debug) for (const h of this.hits) if (h.id !== "modal-block") this.box(h.x1, h.y1, h.x2, h.y2, "#ff00ff", false);
+    this.mouse.clicked = false;
+    this.mouse.rightClicked = false;
+  }
+
+  hovered(id        ) { return this.hot === id; }
+  /** 鼠标是否停在某个界面元素上（此时地图上的点击不生效） */
+  overUi() { return this.hot !== ""; }
+  clicked(id        ) {
+    const c = this.clickHot === id;
+    if (c && this.interactive.has(id)) this.clickSound = true;
+    return c;
+  }
+
+  /**
+   * 画一张图：num 默认是地图图号（原版 StockDispBuffer 的 CG 编号，经 realGetNo 换算），≥1000000 为高彩图号；
+   * rawIndex 为 true 时 num 直接是图像索引（动画帧）。给了 id 就参与命中，返回是否悬停。
+   * 悬停时照原版 HitMouseCursor（hitFlag 2）在图外围 2 像素画闪烁的框；highlight 为 false 相当于 hitFlag 1。
+   */
+  image(num        , x        , y        , id         , rawIndex = false, highlight = true)          {
+    const idx = rawIndex || num >= 1000000 ? num : this.assets.tile(num);
+    if (idx === undefined) return false;
+    const e = this.assets.image(idx);
+    if (!e || e.page < 0) return false;
+    const tex = this.assets.page(e.set, e.page);
+    const qx = Math.round(x + e.ox), qy = Math.round(y + e.oy);
+    if (tex) this.quads.push({ tex, x: qx, y: qy, u: e.x, v: e.y, w: e.w, h: e.h });
+    if (id) {
+      this.hits.push({ id, x1: qx, y1: qy, x2: qx + e.w, y2: qy + e.h });
+      if (highlight) this.interactive.add(id);
+      const on = this.hovered(id);
+      if (on && highlight) this.box(qx - 2, qy - 2, qx + e.w + 2, qy + e.h + 2, boxColor(), false);
+      return on;
+    }
+    return false;
+  }
+
+  /** 画一张图里的一块（srcX, srcY, srcW, srcH 是图内的像素范围），左上角对齐 (x, y)；不参与命中，用来把原版窗口拼成更高的 */
+  imagePart(num        , x        , y        , srcX        , srcY        , srcW        , srcH        ) {
+    const idx = num >= 1000000 ? num : this.assets.tile(num);
+    if (idx === undefined) return;
+    const e = this.assets.image(idx);
+    if (!e || e.page < 0) return;
+    const tex = this.assets.page(e.set, e.page);
+    if (tex) this.quads.push({ tex, x: Math.round(x), y: Math.round(y), u: e.x + srcX, v: e.y + srcY, w: srcW, h: srcH });
+  }
+
+  /** 原版的按钮：图本身就是热区，按下时可换一张"按下"图 */
+  button(num        , x        , y        , id        , downNum         )          {
+    const showDown = downNum !== undefined && this.hovered(id) && this.mouse.down;
+    this.image(showDown ? downNum : num, x, y, id);
+    return this.clicked(id);
+  }
+
+  /** MakeHitBox：矩形热区，悬停时画原版的闪烁框 */
+  hitBox(x1        , y1        , x2        , y2        , id        , highlight = true)          {
+    this.hits.push({ id, x1, y1, x2, y2 });
+    if (highlight) this.interactive.add(id);
+    const on = this.hovered(id);
+    if (on && highlight) this.box(x1, y1, x2, y2, boxColor(), false);
+    return on;
+  }
+
+  /** StockFontBuffer：左上角对齐。给了 id 则文字可点击，悬停时照原版（hitFlag 2）加闪烁框 (x-3, y-4)–(x+宽+2, y+字高+4) */
+  text(x        , y        , text        , color        , id         , size = FONT_SIZE)          {
+    if (id) {
+      let x1 = x, w = measure(text, size);
+      if (text.startsWith(" ") || text.endsWith(" ")) {
+        // 前后补了空格的字串，drawOverlay 把字放在宋体等宽时那段字的中点；框也以那里为中心、宽是整串的等宽宽度
+        // （黑体的空格窄，用 measure 量会让框偏到字的左边）
+        const lead = text.length - text.trimStart().length;
+        const cx = x + (lead * 7 + monoWidth(text.trim()) / 2) * size / 14;
+        w = monoWidth(text) * size / 14;
+        x1 = Math.round(cx - w / 2);
+      }
+      this.hits.push({ id, x1: x1 - 2, y1: y - 2, x2: x1 + w + 2, y2: y + size + 2 });
+      this.interactive.add(id);
+      if (this.hovered(id)) this.box(x1 - 3, y - 4, x1 + w + 2, y + size + 4, boxColor(), false);
+    }
+    this.texts.push({ x, y, text, color, size });
+    return id ? this.clicked(id) : false;
+  }
+
+  /** 画一个动画角色（原版 pattern()）。帧给出的是图像索引，不是地图图号 */
+  actor(a                                                                                             ,
+    x        , y        , now        , walking         ) {
+    const f = a.frameOf(this.assets, now, walking);
+    if (f) this.image(f[0], x + f[1], y + f[2], undefined, true);
+  }
+
+  textButton(x        , y        , text        , color        , id        )          {
+    return this.text(x, y, text, color, id);
+  }
+
+  pic(canvas                   , x        , y        ) { this.pics.push({ canvas, x, y }); }
+
+  box(x1        , y1        , x2        , y2        , color        , fill         ) {
+    this.boxes.push({ x1, y1, x2, y2, color, fill });
+  }
+
+  /** MakeWindowDisp：原版九宫格窗口（CG_WND_G_0 = 26001 起 9 张 64×48），sizeX × sizeY 格 */
+  window(x        , y        , sizeX        , sizeY        , id         ) {
+    const base = 26001;
+    for (let j = 0; j < sizeY; j++) for (let i = 0; i < sizeX; i++) {
+      const row = j === 0 ? 0 : j === sizeY - 1 ? 6 : 3;
+      const col = i === 0 ? 0 : i === sizeX - 1 ? 2 : 1;
+      this.image(base + row + col, x + 32 + i * 64, y + 24 + j * 48);
+    }
+    if (id) this.hits.push({ id, x1: x, y1: y, x2: x + sizeX * 64, y2: y + sizeY * 48 });
+  }
+}
+
+/** 宋体等宽时的宽度（14 像素字：半角 7、全角 14） */
+function monoWidth(text        )         {
+  let w = 0;
+  for (const ch of text) w += ch.charCodeAt(0) < 0x100 || (ch >= "｡" && ch <= "ﾟ") ? 7 : 14;
+  return w;
+}
+
+let measureCtx                                  = null;
+export function measure(text        , size = FONT_SIZE)         {
+  measureCtx ??= document.createElement("canvas").getContext("2d");
+  measureCtx .font = `${size}px ${FONT_FAMILY}`;
+  return measureCtx .measureText(text).width;
+}
+
+// 黑体类（笔画粗细均匀），不用宋体：宋体的横很细，放大后加上阴影在浅色地面上看起来像重影
+export const FONT_FAMILY = `"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif`;
+
+/**
+ * 画布的像素数跟着它在屏幕上的实际像素数走（CSS 大小 × devicePixelRatio，ResizeObserver 的 device-pixel-content-box，
+ * 浏览器不支持时用 contentRect × devicePixelRatio），放大、缩小、高分屏都按实际像素画，不让浏览器拉伸 800×600 的画布。
+ * 尺寸用 ResizeObserver 记下，避免每帧读布局；有上限（显卡纹理与 2D 画布每帧清屏重画的开销），超过就由浏览器再缩放。
+ */
+const deviceSize = new WeakMap                                     ();
+function trackDeviceSize(canvas                   , maxW        , maxH        )                   {
+  if (!deviceSize.has(canvas)) {
+    deviceSize.set(canvas, [800, 600]);
+    const set = (w        , h        ) => deviceSize.set(canvas, [Math.max(1, Math.min(maxW, Math.round(w))), Math.max(1, Math.min(maxH, Math.round(h)))]);
+    const ro = new ResizeObserver(([e]) => {
+      const d = e.devicePixelContentBoxSize?.[0];
+      if (d) set(d.inlineSize, d.blockSize);
+      else set(e.contentRect.width * devicePixelRatio, e.contentRect.height * devicePixelRatio);
+    });
+    try { ro.observe(canvas, { box: "device-pixel-content-box" }); } catch { ro.observe(canvas); }
+  }
+  return deviceSize.get(canvas) ;
+}
+
+/** WebGL 画布：场景在 Renderer 里按 800×600 画，再放大到这个大小 */
+export function fitView(canvas                   ) {
+  const [w, h] = trackDeviceSize(canvas, 4096, 3072);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+
+/** 2D 覆盖层：字与方框按实际像素画（800×600 的字被拉大后，字和 1 像素的黑色阴影会糊成重影），逻辑座标仍是 800×600 */
+export function fitOverlay(canvas                   , ctx                          ) {
+  const [w, h] = trackDeviceSize(canvas, 3200, 2400);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  ctx.setTransform(canvas.width / 800, 0, 0, canvas.height / 600, 0, 0);
+}
+
+/** 把界面的文字与方框画到 2D 覆盖层。原版是字右下错开 1 像素的黑影；放大后错开的黑影在浅色背景上看起来像重影，
+ * 这里改成一圈贴着字的深色描边（四周一样粗），字形不偏、浅色地面上也清楚 */
+export function drawOverlay(ctx                          , ui    ) {
+  ctx.imageSmoothingEnabled = false;
+  for (const p of ui.pics) ctx.drawImage(p.canvas, p.x, p.y);
+  for (const b of ui.boxes) {
+    if (b.fill) { ctx.fillStyle = b.color; ctx.fillRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1); }
+    else { ctx.strokeStyle = b.color; ctx.lineWidth = 1; ctx.strokeRect(b.x1 + 0.5, b.y1 + 0.5, b.x2 - b.x1 - 1, b.y2 - b.y1 - 1); }
+  }
+  // 字的位置：原版是宋体（半角 7 像素、全角 14 像素等宽，字身贴着 y 往下 14 像素），界面的数字靠 padStart 补空格对齐。
+  // 换成黑体后宽度不等宽、字身也偏低，所以：垂直用字身中线（y + 字高/2）对齐；前后补了空格的字串，
+  // 按宋体等宽时那段字的中点放（数字栏、选单项目才对得齐），其余照原样
+  ctx.textBaseline = "middle";
+  for (const t of ui.texts) {
+    const size = t.size ?? FONT_SIZE;
+    ctx.font = `${size}px ${FONT_FAMILY}`;
+    let x = t.x, text = t.text, align = t.align ?? "left";
+    if (align === "left" && (text.startsWith(" ") || text.endsWith(" "))) {
+      const lead = text.length - text.trimStart().length;
+      text = text.trim();
+      x = t.x + (lead * 7 + monoWidth(text) / 2) * size / 14;
+      align = "center";
+    }
+    const y = t.y + size / 2 + 0.5;
+    ctx.textAlign = align;
+    ctx.lineJoin = "round"; ctx.miterLimit = 2;
+    ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(0,0,0,0.8)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = t.color;
+    ctx.fillText(text, x, y);
+  }
+}
+
+/**
+ * 叠在画布上的 HTML 输入框（中文输入法要靠真实的输入框），位置用 800×600 逻辑坐标给出，随画布缩放。
+ */
+export class InputBox {
+  static live = new Set          ();
+  /** 画布大小随窗口变化，每帧重新定位所有输入框 */
+  static layoutAll() { for (const b of InputBox.live) b.layout(); }
+
+           el                  ;
+          canvas                   ;
+          rect                                  ;
+
+  constructor(canvas                   , x        , y        , w        , h        , opts                                             = {}) {
+    this.canvas = canvas;
+    this.rect = [x, y, w, h];
+    const el = document.createElement("input");
+    el.type = opts.password ? "password" : "text";
+    if (opts.maxLength) el.maxLength = opts.maxLength;
+    el.autocomplete = "off";
+    el.spellcheck = false;
+    Object.assign(el.style, {
+      position: "absolute", background: "transparent", border: "0", outline: "none", padding: "0",
+      color: FONT.WHITE, fontFamily: FONT_FAMILY, textShadow: "1px 1px 0 #000", caretColor: "#fff",
+    });
+    canvas.parentElement .append(el);
+    this.el = el;
+    this.layout();
+    InputBox.live.add(this);
+  }
+
+  layout() {
+    const r = this.canvas.getBoundingClientRect(), p = this.canvas.parentElement .getBoundingClientRect();
+    const k = r.width / 800; // 逻辑座标 → CSS 像素
+    const [x, y, w, h] = this.rect;
+    Object.assign(this.el.style, {
+      left: `${r.left - p.left + x * k}px`, top: `${r.top - p.top + y * k}px`,
+      width: `${w * k}px`, height: `${h * k}px`, fontSize: `${FONT_SIZE * k}px`,
+    });
+  }
+
+  get value() { return this.el.value; }
+  set value(v        ) { this.el.value = v; }
+  focus() { this.el.focus(); }
+  remove() { this.el.remove(); InputBox.live.delete(this); }
+}
+
+/** 按原版的字节数（中文 2 字节）切行（宠物技能说明每行 24 字节、咒术说明 22 字节） */
+export function wrapBytes(text        , max        )           {
+  const out           = [];
+  let line = "", n = 0;
+  for (const ch of text) {
+    const w = ch.charCodeAt(0) < 0x80 ? 1 : 2;
+    if (n + w > max) { out.push(line); line = ""; n = 0; }
+    line += ch; n += w;
+  }
+  if (line) out.push(line);
+  return out;
+}

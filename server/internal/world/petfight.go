@@ -1,0 +1,311 @@
+package world
+
+import (
+	"fmt"
+	"time"
+
+	"sa/server/internal/battle"
+	"sa/server/internal/data"
+	"sa/server/internal/proto"
+)
+
+// 宠物在战斗里的世界层部分：捕获前的检查与捕获后变成宠物、宠物逃走、战斗结束时的经验与忠诚度。
+
+// captureNeeds 是 battle_event.c 的 NeedEnemy（_CAPTURE_FREES，含 _WOLF_TAKE_AXE）：
+// 这些敌人模板（CHAR_PETID）要身上同时带着表里的每一种道具才抓得到，抓到后那些道具全部收走。
+var captureNeeds = map[int][]int{
+	524: {2456}, 961: {20219}, 953: {20223}, 962: {20222}, 777: {20253}, 796: {20247}, 812: {20259},
+	1105: {1690, 1691, 1692}, 8: {1810}, 145: {2236}, 146: {2236},
+}
+
+// canCapture 是 BATTLE_CaptureItemCheck 加上 PET_createPetFromCharaIndex 的宠物栏空位检查。
+func (w *World) canCapture(e *entity, d *battle.Fighter) bool {
+	if d.Seed == nil || e.pets.free() < 0 {
+		return false
+	}
+	for _, id := range captureNeeds[d.Seed.TempNo] {
+		found := false
+		for _, it := range e.inv {
+			found = found || it != nil && it.ID == id
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
+}
+
+// afterTurn 处理一回合里影响宠物栏的事：
+// 捕获成功（BATTLE_Capture）：敌人变成宠物放进宠物栏，忠诚度最多 CHAR_DEFAULTMAXAI，收走必要道具（BATTLE_CaptureItemDelAll）；
+// 宠物逃走（BATTLE_LostEscape）：改为休息，主人魅力 −1；
+// 换宠物（BATTLE_PetIn / PetOut）：收回的宠物按离开战斗结算（settleRecalled），叫出的宠物成为出战的宠物（CHAR_DEFAULTPET）。
+func (w *World) afterTurn(e *entity, ev []battle.Event) {
+	ft := e.fight
+	pets, items := false, false
+	for _, x := range ev {
+		switch {
+		case x.Kind == battle.PetIn && x.Actor == ft.slot:
+			for i, pf := range ft.b.Recalled {
+				if pf.Slot == x.Target && pf.OwnedBy(ft.slot) {
+					if p := ft.pets[x.Target]; p != nil && p.fighter == pf {
+						w.settleRecalled(e, ft, pf)
+					}
+					ft.b.Recalled = append(ft.b.Recalled[:i:i], ft.b.Recalled[i+1:]...)
+					delete(ft.pets, x.Target)
+					break
+				}
+			}
+			if ft.b.PetLimit <= 1 {
+				e.pets.Battle = -1
+			}
+			pets = true
+		case x.Kind == battle.PetOut && x.Actor == ft.slot:
+			pf := ft.b.F[x.Target]
+			ft.pets[x.Target] = &fightPet{bag: x.PetSlot, fighter: pf}
+			if ft.b.PetLimit <= 1 {
+				e.pets.Battle = x.PetSlot
+			}
+			pets = true
+		case x.Kind == battle.Capture && x.OK && x.Actor == ft.slot:
+			t := ft.b.F[x.Target]
+			p := petFromFighter(t, e.char.ID)
+			p.VariableAI = 0
+			if ai := battle.DefaultMaxAI - w.petLoyalty(e, p); ai < 0 {
+				p.addVariableAI(ai * 100)
+			}
+			if w.addPet(e, p) < 0 {
+				continue
+			}
+			pets = true
+			for _, id := range captureNeeds[t.Seed.TempNo] {
+				for i, it := range e.inv {
+					if it != nil && it.ID == id {
+						e.inv[i], items = nil, true
+					}
+				}
+			}
+		case x.Kind == battle.Vary && x.Actor == ft.slot && x.Consume:
+			// 战斗中的变身（ITEM_metamo / MAGIC_Metamo）：对自己是变回来，对出战的宠物是变成它 x.Damage 秒
+			if x.Target == ft.slot {
+				e.metamo = nil
+			} else {
+				e.metamo = &metamoState{sprite: x.Sprite, until: w.now().Add(time.Duration(x.Damage) * time.Second), body: e.inv[data.SlotBody]}
+			}
+		case x.Kind == battle.Flee && ft.pets[x.Actor] != nil:
+			w.retireBattlePet(e, ft, x.Actor)
+			pets = true
+		case x.Kind == battle.Steal && x.OK && x.Target == ft.slot:
+			if w.stolen(e, string(x.Result)) {
+				items = true
+			}
+		case x.Kind == battle.Leave && ft.pets[x.Actor] != nil:
+			w.retireBattlePet(e, ft, x.Actor)
+			e.char.Charm = max(0, min(100, e.char.Charm+battle.CHFixPetEscape))
+			pets = true
+		case x.Fly > 0 && ft.pets[hitSlot(x)] != nil:
+			slot := hitSlot(x)
+			pf := ft.pets[slot].fighter
+			pf.Escaped = true
+			if !ft.room.pvp {
+				pf.AIDelta += battle.AIFixPetUltimate / deadDiv(e)
+			}
+			w.retireBattlePet(e, ft, slot)
+			pets = true
+		case x.Fly > 0 && hitSlot(x) == ft.slot:
+			ft.b.ExitPets(ft.slot)
+			if !ft.room.pvp {
+				e.char.Charm = max(0, min(100, e.char.Charm+battle.CHFixPlayerUltimate/deadDiv(e)))
+				for _, p := range ft.pets {
+					p.fighter.AIDelta += battle.AIFixPlayerUltimate / deadDiv(e)
+				}
+			}
+			pets = true
+		}
+	}
+	if items {
+		w.itemsChanged(e)
+	}
+	if pets {
+		w.petsChanged(e)
+	}
+}
+
+func hitSlot(x battle.Event) int {
+	if x.Guardian >= 0 {
+		return x.Guardian
+	}
+	return x.Target
+}
+
+func (w *World) retireBattlePet(e *entity, ft *fight, slot int) {
+	p := ft.pets[slot]
+	if p == nil {
+		return
+	}
+	w.settleRecalled(e, ft, p.fighter)
+	if ft.b.F[slot] == p.fighter {
+		ft.b.F[slot] = nil
+	}
+	delete(ft.pets, slot)
+	if ft.b.PetLimit <= 1 && e.pets.Battle == p.bag {
+		e.pets.Battle = -1
+	}
+}
+
+// deadDiv 是 BATTLE_NormalDeadExtra / UltimateExtra 的 levelflg：主人 10 级以下惩罚减半。
+func deadDiv(e *entity) int {
+	if e.char.Level <= 10 {
+		return 2
+	}
+	return 1
+}
+
+// settlePet 在战斗结束时把出战宠物的状态写回宠物栏（任何结果都要做）：
+// HP（倒下的回到 1，BATTLE_Exit）、这场累计的忠诚度变动（打主人的宠物、打倒敌人）、
+// 倒下的惩罚（BATTLE_NormalDeadExtra：宠物倒下 AI_FIX_PETDEAD、主人倒下 AI_FIX_PLAYERDEAD，主人 10 级以下减半）。
+func (w *World) settlePet(e *entity, ft *fight) {
+	for _, entry := range ft.pets {
+		w.settlePetFighter(e, ft, entry.fighter)
+	}
+}
+
+func (w *World) settlePetFighter(e *entity, ft *fight, pf *battle.Fighter) {
+	p := e.pets.Pets[pf.PetSlot]
+	if p == nil {
+		return
+	}
+	div := 1
+	if e.char.Level <= 10 {
+		div = 2
+	}
+	// BATTLE_AddExp：每打倒一只，敌人等级比宠物高时 +AI_FIX_PETGOLDWIN，否则 +AI_FIX_PETWIN
+	for _, f := range petKills(ft, pf.Slot) {
+		if f.Level > pf.Level {
+			pf.AIDelta += battle.AIFixPetGoldWin
+		} else {
+			pf.AIDelta += battle.AIFixPetWin
+		}
+	}
+	p.addVariableAI(pf.AIDelta)
+	if pf.HP <= 0 && !pf.Flown && !ft.room.pvp { // 倒下的惩罚只有 P_vs_E
+		p.addVariableAI(battle.AIFixPetDead / div)
+		w.petDeathLoss(e, p)
+	}
+	if ft.b.F[ft.slot].HP <= 0 && !ft.room.pvp && !ft.b.F[ft.slot].Flown {
+		p.addVariableAI(battle.AIFixPlayerDead / div)
+	}
+	p.HP = max(1, pf.HP)
+}
+
+// settleRecalled 是收回宠物时的 BATTLE_Exit：HP 写回（倒下的回到 1）、累计的忠诚度变动与倒下的惩罚；
+// 打倒敌人的经验与忠诚度要到战斗结束时还在场才拿得到（BATTLE_AddExp），收回的宠物打倒的敌人不再算给这个位置；
+// 经验共享时改算在主人名下（经验还是大家一起拿，忠诚度不给新叫出来的那只）。
+func (w *World) settleRecalled(e *entity, ft *fight, pf *battle.Fighter) {
+	for _, f := range ft.b.F {
+		if f != nil && f.Enemy() && f.KilledBy == pf.Slot {
+			f.KilledBy = -1
+			if w.Rules.ShareExp {
+				f.KilledBy = ft.slot
+			}
+		}
+	}
+
+	if pf.PetSlot < 0 || pf.PetSlot >= PetSlots || e.pets.Pets[pf.PetSlot] == nil {
+		return
+	}
+	p := e.pets.Pets[pf.PetSlot]
+	p.addVariableAI(pf.AIDelta)
+	if pf.HP <= 0 && !pf.Flown && !ft.room.pvp {
+		div := 1
+		if e.char.Level <= 10 {
+			div = 2
+		}
+		p.addVariableAI(battle.AIFixPetDead / div)
+		w.petDeathLoss(e, p)
+	}
+	p.HP = max(1, pf.HP)
+}
+
+// petDeathLoss 是额外新功能（rules.petDeathLoss）：宠物在对敌人的战斗里倒下时扣掉成长。
+// 扣的量按 petLevelUp 的平均值算：每项基本状态扣 (成长率 + 2.5) × 档次倍率中间值 × petDeathLoss，不低于 1；原版只扣忠诚度，不扣成长。
+func (w *World) petDeathLoss(e *entity, p *Pet) {
+	n := w.Rules.PetDeathLoss
+	if n <= 0 {
+		return
+	}
+	rank := p.Rank
+	if rank < 0 || rank > 5 {
+		rank = 0
+	}
+	f := float64(rankRand[rank][0]+rankRand[rank][1]) / 2 * 0.01
+	lose := func(v *int, grow int) { *v = max(1, *v-int((float64(grow)+2.5)*f*n)) }
+	lose(&p.Vital, p.Alloc[0])
+	lose(&p.Str, p.Alloc[1])
+	lose(&p.Tgh, p.Alloc[2])
+	lose(&p.Dex, p.Alloc[3])
+	w.sysMsg(e, fmt.Sprintf("%s倒下了，成长减少了。", p.displayName()), colorYellow)
+}
+
+// petKills 是宠物打倒的敌人（BATTLE_AddExp 的 pBidList 是宠物时）。
+func petKills(ft *fight, slot int) []*battle.Fighter {
+	var out []*battle.Fighter
+	for _, f := range ft.b.F {
+		if f != nil && f.Enemy() && f.HP <= 0 && f.KilledBy == slot {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// petKillExp 是 BATTLE_AddExp 里宠物的那一份：打倒的敌人的经验按宠物与敌人的等级差折算。
+func (w *World) petKillExp(ft *fight, pf *battle.Fighter) int {
+	exp := 0
+	for _, f := range petKills(ft, pf.Slot) {
+		exp += battle.KillExp(f.Exp, pf.Level, f.Level)
+	}
+	return exp
+}
+
+// petResult：战斗结束时出战宠物拿经验、升级，回传结果窗口的一行（宠物倒下时拿不到）。
+func (w *World) petResult(e *entity, ft *fight, exps map[int]int) []proto.PetResult {
+	out := []proto.PetResult{}
+	for slot := 0; slot < battle.Slots; slot++ {
+		entry := ft.pets[slot]
+		if entry == nil || !entry.fighter.Alive() || e.pets.Pets[entry.bag] == nil {
+			continue
+		}
+		p, exp := e.pets.Pets[entry.bag], exps[slot]
+		from := p.Level
+		ups := w.petGainExp(e, p, exp)
+		w.petFeed(e, p, from)
+		out = append(out, proto.PetResult{Slot: entry.bag, Name: p.displayName(), Exp: exp, LevelUp: ups, Level: p.Level})
+	}
+	return out
+}
+
+// stolen 是偷窃得手（BATTLE_Steal）：偷钱扣 RAND(8,12)%，偷道具是随机一件没装备的道具（直接消失，偷的人拿不到）；
+// 没钱 / 没道具时什么也没偷到。回传道具栏有没有变。
+func (w *World) stolen(e *entity, what string) bool {
+	if what == "gold" {
+		if e.char.Gold <= 0 {
+			return false
+		}
+		lose := e.char.Gold * (8 + w.rnd.IntN(5)) / 100
+		e.char.Gold -= lose
+		w.sysMsg(e, e.char.Name+"被偷了一些东西。", colorWhite)
+		w.sendInventory(e)
+		return false
+	}
+	var bag []int
+	for i := data.EquipSlots; i < data.ItemSlots; i++ {
+		if e.inv[i] != nil {
+			bag = append(bag, i)
+		}
+	}
+	if len(bag) == 0 {
+		return false
+	}
+	e.inv[bag[w.rnd.IntN(len(bag))]] = nil
+	w.sysMsg(e, e.char.Name+"被偷了一些东西。", colorWhite)
+	return true
+}
